@@ -5,30 +5,49 @@
 
 这篇是操作手册。目标是：**找一台 Windows 电脑，从零启动本地演示版，亲手验证方案 B 的队列、独立 worker、自动切网模拟、故障恢复、人工审核和 CodeHub 模拟提交。**
 
-核心测试只需要本地审核页 + API + 两个后台服务，**不需要飞书账号、DSH Agent、真实 XGate、真实内网模型或外部模型 Key**。
+核心测试只需要本地审核页 + API + worker + CodeHub 模拟服务，**不需要飞书账号、DSH Agent、真实 XGate、真实内网模型或外部模型 Key**。
 
-> **测试前提**：这个 GitHub 仓库目前只发布文档，不包含可执行源码。开始前请向交付人取得 `hotspot-demo` 源码包，以及配套的 `hotspot-work/codehub-sim` 模拟远端目录。只阅读本文不能把程序跑起来。
+> **源码已经在这个仓库里**：测试用源码放在 [`source/`](../source)。按下面步骤克隆或下载仓库即可，不需要另外向交付人要压缩包。
 
-## 1. 开始前：文件与约 10 分钟准备
+## 1. 开始前：下载文件与约 10 分钟准备
 
-建议把源码包解压到一个没有空格、没有中文的路径，例如：
+建议把仓库克隆到一个没有空格、没有中文的路径，例如：
+
+```powershell
+git clone https://github.com/zjerry-dev/ms-demo.git D:\ms-demo
+$ROOT = 'D:\ms-demo\source'
+$DEMO = "$ROOT\hotspot-demo"
+Set-Location $DEMO
+```
+
+如果你已经下载 ZIP，把 `$ROOT` 改成解压后的 `...\ms-demo\source` 即可。**每新开一个 PowerShell 窗口，都要先设置 `$ROOT` / `$DEMO` 并进入对应目录。**
+
+源码目录大致如下：
 
 ```text
-D:\hotspot-test\
-├─ hotspot-demo\             主程序（app、config、.env.example、data、knowledge-base）
+D:\ms-demo\source\
+├─ setup.ps1                     第一次使用：准备示例知识库 Git 仓库
+├─ knowledge-base.bundle         示例知识库的 bundle
+├─ hotspot-demo\
+│  ├─ app\                       主程序
+│  ├─ config\                    演示配置
+│  ├─ requirements.txt
+│  ├─ .env.example
+│  └─ .gitignore
 └─ hotspot-work\
-   └─ codehub-sim\           本地 CodeHub 模拟服务
+   └─ codehub-sim\               本地 CodeHub 模拟服务
       ├─ codehub_sim.py
       └─ repos\
 ```
 
-下面用 `D:\hotspot-test` 举例；你的实际路径不同就替换。**每新开一个 PowerShell 窗口，都要先设置一次变量并进入对应目录。**
+第一次使用，先在 `source` 目录运行一次准备脚本，把示例知识库从 bundle 检出成 `hotspot-demo\knowledge-base`，并设置好它的本地远端：
 
 ```powershell
-$ROOT = 'D:\hotspot-test'
-$DEMO = "$ROOT\hotspot-demo"
-Set-Location $DEMO
+Set-Location $ROOT
+powershell -ExecutionPolicy Bypass -File .\setup.ps1
 ```
+
+脚本还会把这个示例知识库的本地 git 作者设为 `Hotspot Demo <hotspot-demo@localhost>`，这样后面的测试提交不会使用你电脑上的私人 git 身份。
 
 环境要求：
 
@@ -37,7 +56,7 @@ Set-Location $DEMO
 - 能访问公开新闻站点，例如 `qbitai.com`；
 - 预留至少 1 GB 磁盘空间给 Python 环境和测试数据。
 
-如果源码包没有 `.venv`：
+仓库不包含 `.venv`，第一次先创建：
 
 ```powershell
 Set-Location $DEMO
@@ -57,7 +76,7 @@ Copy-Item .env.example .env -ErrorAction SilentlyContinue
 notepad .env
 ```
 
-在 `.env` 里确认或改成下面的值。前三项用的是**项目自带的“内网模型（模拟）”**：打开 `.env.example`，找到标着“本地演示”的两行注释，把其中的模拟地址、本地占位 Key 和模型名原样取消注释 / 复制进来即可（不要换成真实的模型地址或 Key）：
+在 `.env` 里确认或改成下面的值。前三项用的是**项目自带的“内网模型（模拟）”**：打开 `.env.example`，找到标着“本地演示”的三行注释，取消每行行首的 `#`，把模拟地址、本地占位 Key 和模型名原样复制到 `.env` 即可（不要换成真实的模型地址或 Key）：
 
 ```text
 HOTSPOT_LLM_CHAT_URL=<.env.example 里“本地演示”的模拟地址>
@@ -85,11 +104,11 @@ HOTSPOT_CODEHUB_BRANCH=main
 }
 ```
 
-审核页会按这份白名单决定谁可以点“确认入库”或“拒绝”。**名字不在白名单里，审核操作会被拒绝。**
+仓库默认的审核人已经设为 `tester`；你可以改成自己的测试名字。审核页会按这份白名单决定谁可以点“确认入库”或“拒绝”。**名字不在白名单里，审核操作会被拒绝。**
 
 ### 1.3 确认测试环境
 
-如果源码包里带有之前演示用的 `data\hotspot.db` 和 `knowledge-base`，建议在停止所有服务后，把整个 `data` 和 `knowledge-base` 各复制一份备份；测试会新增文章、草稿和 git commit。
+`setup.ps1` 恢复的 `knowledge-base` 是示例知识库（包含几个公开文章页面和一条已有历史）。测试会往里新增文章、草稿和 git commit。如果不想改仓库里的示例状态，建议先把整个 `source` 复制到另一个目录，再在那份副本里测试。
 
 不要拿正式知识库、公司内网链接或公司 CodeHub 做这里的手工故障注入测试。
 
@@ -428,7 +447,7 @@ curl.exe -i -X POST -H "Content-Type: application/json" -d "{}" http://127.0.0.1
 
 ## 5. 可选：真实飞书入口
 
-本指南的核心部分（T01–T12）不需要飞书。若源码包带有已配置好的飞书测试应用，可以额外做：
+本指南的核心部分（T01–T12）不需要飞书。这个源码包带了 `app.feishu_bot`，但只覆盖“带链接消息”这条入口；没有链接的普通聊天还需要 DSH headless 配置，那份配置不随测试包提供。若你已有自己的飞书测试应用凭据，可以额外做：
 
 1. 在 `.env` 填好你自己的 `HOTSPOT_FEISHU_APP_ID`、`HOTSPOT_FEISHU_APP_SECRET` 等，并启动 `.\.venv\Scripts\python.exe -m app.feishu_bot`；
 2. 在机器人所在的测试群 @机器人 + 一条新链接；

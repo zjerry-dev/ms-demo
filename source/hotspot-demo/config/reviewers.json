@@ -1,0 +1,7 @@
+{
+  "note": "本地审核人白名单；本地测试可用 tester，换成你自己的测试名字。",
+  "reviewers": [
+    "tester"
+  ],
+  "feishu_open_ids": []
+}

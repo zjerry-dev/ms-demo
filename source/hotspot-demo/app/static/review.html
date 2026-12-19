@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>行业热点审核台 · 本地模拟飞书卡片</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --blue: #2563eb;
+      --green: #047857;
+      --red: #b91c1c;
+      --amber: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.6;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 22px 20px;
+    }
+    header .inner {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    header h1 { font-size: 20px; margin: 0 0 6px; }
+    header p { margin: 0; color: #cbd5e1; font-size: 13px; }
+    .banner {
+      max-width: 920px;
+      margin: 16px auto 0;
+      padding: 10px 14px;
+      border: 1px solid #f59e0b;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .netbar {
+      max-width: 920px;
+      margin: 10px auto 0;
+      padding: 8px 14px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1e40af;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .netbar.warn {
+      border-color: #fed7aa;
+      background: #fff7ed;
+      color: #9a3412;
+    }
+    .netbar.bad {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+    .jobbar {
+      max-width: 920px;
+      margin: 10px auto 0;
+      padding: 8px 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 8px;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .jobbar.active { border-color: #93c5fd; background: #eff6ff; color: #1e40af; }
+    .jobbar.done { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+    .jobbar.bad { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+    .job-controls { max-width: 920px; margin: 8px auto 0; }
+    .retry-btn { background: #fff; color: var(--blue); border: 1px solid #93c5fd; padding: 5px 14px; font-size: 13px; }
+    main {
+      max-width: 920px;
+      margin: 18px auto 60px;
+      padding: 0 20px;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .toolbar label { color: var(--muted); font-size: 13px; }
+    .sim {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .sim label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .sim-row { display: flex; gap: 8px; }
+    .sim input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+    }
+    .sim button { background: var(--blue); color: #fff; }
+    .sim .meta { margin-top: 8px; }
+    select {
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      font: inherit;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .card h2 { font-size: 17px; margin: 0 0 4px; }
+    .meta { color: var(--muted); font-size: 12px; }
+    .badge {
+      display: inline-block;
+      flex: 0 0 auto;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge.pending { background: #fef3c7; color: var(--amber); }
+    .badge.approved { background: #dbeafe; color: var(--blue); }
+    .badge.rejected { background: #fee2e2; color: var(--red); }
+    .badge.committed { background: #d1fae5; color: var(--green); }
+    .summary { margin: 12px 0 0; font-size: 14px; white-space: pre-wrap; }
+    .tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 12px;
+    }
+    .line { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    .line code { color: #0f172a; }
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .approve { background: #059669; color: #fff; }
+    .reject { background: #fff; color: var(--red); border: 1px solid #fecaca; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .empty { color: var(--muted); padding: 30px 0; text-align: center; }
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+      max-width: 80vw;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.bad { background: #991b1b; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="inner">
+      <h1>行业热点审核台</h1>
+      <p>本地模拟飞书卡片：查看模型草稿，点“确认入库”后自动生成 Markdown 并提交本地 git。</p>
+    </div>
+  </header>
+  <div class="banner">
+    这是本地模拟页，不是真实飞书。真实飞书接入后，卡片显示的内容和审核逻辑与这里一致。
+  </div>
+  <div id="network" class="netbar">当前网络：加载中…</div>
+  <div id="job" class="jobbar">后台任务：暂无</div>
+  <div class="job-controls"><button type="button" id="retryBtn" class="retry-btn" onclick="retryJob()" hidden>重试任务</button></div>
+  <main>
+    <section class="sim">
+      <label for="urlInput">模拟飞书群：@机器人 + URL</label>
+      <div class="sim-row">
+        <input id="urlInput" type="url" placeholder="https://www.qbitai.com/..." autocomplete="off">
+        <button type="button" id="sendBtn" onclick="submitUrl()">发送链接</button>
+      </div>
+      <div class="meta">只允许 feeds.json 中登记的域名；提交后只写本地任务队列，由独立 worker 在后台自动切网、抓取和清洗，页面可以关闭，稍后回来查看卡片。</div>
+    </section>
+    <div class="toolbar">
+      <label for="reviewer">当前审核人：</label>
+      <select id="reviewer"></select>
+      <span class="meta" id="count"></span>
+    </div>
+    <div id="cards" class="empty">加载中…</div>
+  </main>
+  <div id="toast"></div>
+  <script>
+    const cardsEl = document.getElementById('cards');
+    const reviewerEl = document.getElementById('reviewer');
+    const countEl = document.getElementById('count');
+    const toastEl = document.getElementById('toast');
+    const networkEl = document.getElementById('network');
+    const jobEl = document.getElementById('job');
+    const retryBtn = document.getElementById('retryBtn');
+    let busy = false;
+    let currentJob = null;
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function statusLabel(status) {
+      return ({
+        pending: '待审核', approved: '已确认', rejected: '已拒绝', committed: '已入库'
+      }[status] || status);
+    }
+
+    function toast(message, isBad) {
+      toastEl.textContent = message;
+      toastEl.className = 'show' + (isBad ? ' bad' : '');
+      setTimeout(() => { toastEl.className = ''; }, 4000);
+    }
+
+    function cardHtml(item) {
+      const canAct = item.status !== 'committed';
+      const actions = canAct ? `
+        <div class="actions">
+          <button class="approve" onclick="act(${item.article_id}, 'approve', '${esc(item.draft_hash)}')">确认入库</button>
+          <button class="reject" onclick="act(${item.article_id}, 'reject', '${esc(item.draft_hash)}')">拒绝</button>
+          <a class="meta" href="${esc(item.url)}" target="_blank" rel="noreferrer">查看原文</a>
+        </div>` : '';
+      const review = item.reviewer ? `
+        <div class="line">审核人：${esc(item.reviewer)}
+          ${item.review_reason ? ' · 原因：' + esc(item.review_reason) : ''}
+        </div>` : '';
+      const commit = item.commit_sha ? `
+        <div class="line">已入库 commit <code>${esc(item.commit_sha.slice(0, 12))}</code>
+          · 文件：<code>${esc(item.commit_file)}</code>
+        </div>` : '';
+      const tags = (item.tags || []).map((tag) => `<span class="tag">${esc(tag)}</span>`).join('');
+      return `
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>${esc(item.title)}</h2>
+              <div class="meta">#${esc(item.article_id)} · ${esc(item.source || '')} · 模型 ${esc(item.model || '')} · draft ${esc((item.draft_hash || '').slice(0, 10))}</div>
+            </div>
+            <span class="badge ${esc(item.status)}">${esc(statusLabel(item.status))}</span>
+          </div>
+          <p class="summary">${esc(item.summary)}</p>
+          <div class="tags">${tags}</div>
+          <div class="line">维度：${esc(item.dimension)}</div>
+          ${review}
+          ${commit}
+          ${actions}
+        </article>`;
+    }
+
+    async function load() {
+      try {
+        const res = await fetch('/api/review/cards');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '加载失败');
+        const reviewers = data.reviewers || [];
+        if (!reviewerEl.options.length) {
+          reviewers.forEach((name) => {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            reviewerEl.appendChild(option);
+          });
+        }
+        const items = data.items || [];
+        const order = { pending: 0, approved: 1, rejected: 2, committed: 3 };
+        items.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || a.article_id - b.article_id);
+        countEl.textContent = `共 ${items.length} 条`;
+        cardsEl.className = items.length ? '' : 'empty';
+        cardsEl.innerHTML = items.length ? items.map(cardHtml).join('') : '还没有草稿，先跑第 4 课。';
+      } catch (err) {
+        cardsEl.className = 'empty';
+        cardsEl.textContent = '加载失败：' + err.message;
+      }
+    }
+
+    async function act(articleId, action, draftHash) {
+      if (busy) return;
+      const reviewer = reviewerEl.value;
+      if (!reviewer) { toast('没有可用的审核人', true); return; }
+      let reason = '';
+      if (action === 'reject') {
+        reason = prompt('拒绝原因（可以不填）');
+        if (reason === null) return;
+      }
+      busy = true;
+      try {
+        const res = await fetch('/api/review/' + articleId, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, draft_hash: draftHash, reviewer, reason })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          toast('操作失败：' + (data.error || res.status), true);
+        } else if (action === 'approve') {
+          const pushed = data.pushed ? '，已推送到远端' : '';
+          toast('已确认并入库' + pushed + '，commit ' + String(data.commit_sha || '').slice(0, 12));
+        } else {
+          toast('已拒绝');
+        }
+        await load();
+      } catch (err) {
+        toast('请求失败：' + err.message, true);
+      } finally {
+        busy = false;
+      }
+    }
+
+    const JOB_STAGES = {
+      queued: '排队中（等待 worker）',
+      claimed: 'worker 已领取',
+      requeued: 'worker 重启后已重新排队',
+      switching_public: '正在切到 public',
+      fetching_public: '正在抓取正文',
+      switching_intranet: '正在切回 intranet',
+      cleaning_intranet: '正在内网清洗',
+      done: '已完成',
+      failed: '失败',
+      uncertain: '网络状态不确定，任务暂停'
+    };
+    let jobPollTimer = null;
+    let jobPollToken = 0;
+
+    function renderJob(job) {
+      currentJob = job;
+      const stage = job.status === 'running' ? job.stage : job.status;
+      let label = JOB_STAGES[stage] || job.status;
+      if (job.status === 'done' && job.result) {
+        label = job.result.existing
+          ? '已完成：这个链接已经有草稿'
+          : '已完成：待审核草稿 #' + job.result.article_id + ' 已生成';
+      }
+      if ((job.status === 'failed' || job.status === 'uncertain') && job.error) {
+        label += '：' + job.error;
+      }
+      jobEl.textContent = '后台任务 #' + job.id + ' · ' + label + ' · 已尝试 ' + job.attempts + ' 次\n' + job.url;
+      const tone = job.status === 'done' ? 'done' : ((job.status === 'failed' || job.status === 'uncertain') ? 'bad' : 'active');
+      jobEl.className = 'jobbar ' + tone;
+      retryBtn.hidden = !(job.status === 'failed' || job.status === 'uncertain');
+    }
+
+    async function pollJob(id, token) {
+      try {
+        const res = await fetch('/api/jobs/' + id);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.status);
+        if (token !== jobPollToken) return;
+        const job = data.job;
+        renderJob(job);
+        await loadNetwork();
+        if (job.status === 'queued' || job.status === 'running') {
+          jobPollTimer = setTimeout(() => pollJob(id, token), 800);
+        } else {
+          await load();
+          if (job.status === 'done') {
+            const result = job.result || {};
+            toast(result.existing
+              ? '后台任务 #' + id + ' 完成：这个链接已经有草稿。'
+              : '后台任务 #' + id + ' 完成：已生成待审核草稿 #' + result.article_id);
+          } else {
+            toast('后台任务 #' + id + ' ' + job.status + '：' + (job.error || ''), true);
+          }
+        }
+      } catch (err) {
+        if (token === jobPollToken) toast('查询后台任务失败：' + err.message, true);
+      }
+    }
+
+    function watchJob(id) {
+      jobPollToken += 1;
+      if (jobPollTimer) clearTimeout(jobPollTimer);
+      jobPollTimer = null;
+      pollJob(id, jobPollToken);
+    }
+
+    async function retryJob() {
+      if (!currentJob) return;
+      retryBtn.disabled = true;
+      try {
+        const res = await fetch('/api/jobs/' + currentJob.id + '/retry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}'
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          toast('重试失败：' + (data.error || res.status), true);
+        } else {
+          renderJob(data.job);
+          toast('任务 #' + data.job.id + ' 已重新排队');
+          watchJob(data.job.id);
+        }
+      } catch (err) {
+        toast('请求失败：' + err.message, true);
+      } finally {
+        retryBtn.disabled = false;
+      }
+    }
+
+    async function loadLatestJob() {
+      try {
+        const res = await fetch('/api/jobs?limit=1');
+        const data = await res.json();
+        if (!res.ok) return;
+        const job = (data.items || [])[0];
+        if (!job) return;
+        renderJob(job);
+        if (job.status === 'queued' || job.status === 'running') watchJob(job.id);
+      } catch (err) {
+        // 任务栏加载失败不影响审核卡片
+      }
+    }
+
+    async function submitUrl() {
+      if (busy) return;
+      const input = document.getElementById('urlInput');
+      const button = document.getElementById('sendBtn');
+      const link = input.value.trim();
+      if (!link) { toast('先填一个链接', true); return; }
+      button.disabled = true;
+      toast('正在写入后台任务队列…');
+      try {
+        const res = await fetch('/api/jobs/ingest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: link, source: '本地模拟群' })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const detail = data.detail ? '：' + data.detail : '';
+          toast('提交失败：' + (data.error || res.status) + detail, true);
+        } else {
+          const job = data.job;
+          input.value = '';
+          renderJob(job);
+          toast('已入队后台任务 #' + job.id + (job.reused ? '（已有处理中的任务）' : '') + '，页面可以关闭。');
+          watchJob(job.id);
+        }
+      } catch (err) {
+        toast('请求失败：' + err.message, true);
+      } finally {
+        await loadNetwork();
+        button.disabled = false;
+      }
+    }
+
+    async function loadNetwork() {
+      try {
+        const res = await fetch('/api/network');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '读取失败');
+        const profile = data.profile || 'unknown';
+        const text = {
+          public: '当前网络：公网 public —— 可以抓取链接；提交后会由系统自动切回 intranet 便于审核',
+          intranet: '当前网络：内网 intranet —— 可以审核入库；提交新链接时系统会自动切到 public 抓取，再切回 intranet',
+          uncertain: '当前网络：不确定 uncertain —— 自动提交已暂停，请重新切换 profile'
+        }[profile] || ('当前网络：' + profile);
+        networkEl.textContent = text;
+        networkEl.className = 'netbar' + (profile === 'uncertain' ? ' bad' : (profile === 'public' ? ' warn' : ''));
+      } catch (err) {
+        networkEl.textContent = '无法读取网络状态：' + err.message;
+        networkEl.className = 'netbar bad';
+      }
+    }
+
+    loadNetwork();
+    setInterval(loadNetwork, 5000);
+    loadLatestJob();
+    load();
+  </script>
+</body>
+</html>

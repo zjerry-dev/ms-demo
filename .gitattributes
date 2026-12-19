@@ -1,0 +1,4 @@
+# The bundled git repositories contain their own refs, config and binary objects.
+# Keep them byte-exact: no EOL conversion during commit or checkout.
+source/hotspot-work/codehub-sim/repos/** -text
+source/knowledge-base.bundle binary

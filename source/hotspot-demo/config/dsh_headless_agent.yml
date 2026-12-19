@@ -1,0 +1,24 @@
+# Feishu → DSH Agent: headless profile overlay.
+#
+# The shipped headless profile disables the local credentials store and uses
+# deepseek-official by default. This overlay lets our Feishu replies use the
+# already signed-in DSH account, while keeping the desktop profile untouched.
+#
+# Usage: dsh --profile headless --patch <this-file> ...
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    provider: deepseek-account
+    model: deepseek-flash
+    reasoningEffort: max
+- id: credentials
+  disabled: false
+  config:
+    # Reuse the signed-in DSH desktop credential store read/write. The
+    # headless profile itself lives inside the project workspace so that its
+    # small state files can be written without changing DSH_HOME ownership.
+    path: 'C:\Users\your-name\.dsh\.credentials.yaml'
+- id: authorization
+  disabled: false
+- id: deepseek-account
+  disabled: false

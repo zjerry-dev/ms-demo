@@ -1,0 +1,11 @@
+{
+  "description": "额外允许的文章链接域名（不含协议、无需 www）。子域名也会放行。feeds.json 里已有的 RSS 域名会自动加入白名单。",
+  "extra_domains": [
+    "36kr.com",
+    "cls.cn",
+    "huxiu.com",
+    "jiqizhixin.com",
+    "mp.weixin.qq.com",
+    "thepaper.cn"
+  ]
+}
